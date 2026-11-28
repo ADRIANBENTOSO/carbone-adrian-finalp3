@@ -12,6 +12,8 @@ import type { EventStatus, EventType, UserRole } from '../constants/catalogs';
  */
 
 export const DEMO_PASSWORD = 'Demo1234!';
+/** El organizador principal tiene su propia contraseña (no se autocompleta desde el login). */
+export const DEMO_ORGANIZER_PASSWORD = 'Organizador1234';
 export const DEMO_ORGANIZER_EMAIL = 'organizador@demo.com';
 export const DEMO_PARTICIPANT_EMAIL = 'participante@demo.com';
 
@@ -662,11 +664,15 @@ export async function seedDatabase({
     Message.init(),
   ]);
 
-  // 1) Usuarios (todos con la misma contraseña de demo)
+  // 1) Usuarios (contraseña de demo; el organizador principal tiene la suya)
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+  const organizerPasswordHash = await bcrypt.hash(DEMO_ORGANIZER_PASSWORD, 10);
   const userIds = new Map<string, Types.ObjectId>();
   for (const { key, ...data } of USERS) {
-    const user = await User.create({ ...data, passwordHash });
+    const user = await User.create({
+      ...data,
+      passwordHash: data.email === DEMO_ORGANIZER_EMAIL ? organizerPasswordHash : passwordHash,
+    });
     userIds.set(key, user._id);
   }
   const userId = (key: string) => userIds.get(key) as Types.ObjectId;
@@ -758,5 +764,5 @@ export const DEMO_CREDENTIALS = USERS.map((user) => ({
   rol: user.role === 'organizer' ? 'Organizador' : 'Participante',
   nombre: user.name,
   email: user.email,
-  password: DEMO_PASSWORD,
+  password: user.email === DEMO_ORGANIZER_EMAIL ? DEMO_ORGANIZER_PASSWORD : DEMO_PASSWORD,
 }));

@@ -140,7 +140,7 @@ async function run() {
 
   await check('Login organizador (seed)', async () => {
     const res = await api('POST', '/api/auth/login', {
-      body: { email: 'organizador@demo.com', password: 'Demo1234!' },
+      body: { email: 'organizador@demo.com', password: 'Organizador1234' },
     });
     expectStatus(res, 200);
     state.orgToken = (res.body as Json).token;

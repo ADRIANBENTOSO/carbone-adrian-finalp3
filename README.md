@@ -89,7 +89,7 @@ npm run dev
 
 ## Credenciales de prueba
 
-Todas las cuentas usan la contraseña **`Demo1234!`**
+Todas las cuentas usan la contraseña **`Demo1234!`**, salvo `organizador@demo.com`, que usa **`Organizador1234`** (y no tiene botón de acceso rápido en el login).
 
 | Rol | Email | Notas |
 |-----|-------|-------|

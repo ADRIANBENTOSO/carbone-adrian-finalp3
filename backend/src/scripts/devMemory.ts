@@ -20,7 +20,7 @@ async function main() {
   const { seedDatabase } = await import('../seed/seedDatabase');
   await connectDB();
   await seedDatabase({ reset: true });
-  console.log('Seed cargado. Usuarios: organizador@demo.com / participante@demo.com (Demo1234!)');
+  console.log('Seed cargado. Usuarios: organizador@demo.com (Organizador1234) / participante@demo.com (Demo1234!)');
 
   // Importar index.ts arranca el servidor HTTP (reutiliza la conexión ya abierta)
   await import('../index');

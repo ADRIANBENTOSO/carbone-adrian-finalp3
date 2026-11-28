@@ -39,7 +39,8 @@ export function LoginPage() {
     }
   };
 
-  // Botones para completar rápido las cuentas de demo (útil en la defensa)
+  // Botón para completar rápido la cuenta de participante de demo.
+  // El organizador NO tiene atajo: debe ingresar usuario y contraseña a mano.
   const fillDemo = (email: string) => form.setFieldsValue({ email, password: 'Demo1234!' });
 
   return (
@@ -87,9 +88,6 @@ export function LoginPage() {
 
       <Divider plain>Cuentas de demostración</Divider>
       <Space wrap style={{ width: '100%', justifyContent: 'center' }}>
-        <Button size="small" onClick={() => fillDemo('organizador@demo.com')}>
-          Organizador
-        </Button>
         <Button size="small" onClick={() => fillDemo('participante@demo.com')}>
           Participante
         </Button>

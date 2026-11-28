@@ -3,6 +3,7 @@ import { logger } from '../utils/logger';
 import {
   DEMO_CREDENTIALS,
   DEMO_ORGANIZER_EMAIL,
+  DEMO_ORGANIZER_PASSWORD,
   DEMO_PARTICIPANT_EMAIL,
   DEMO_PASSWORD,
   seedDatabase,
@@ -28,10 +29,10 @@ async function main() {
       console.table(result.counts);
     }
 
-    console.log(`Credenciales de prueba (todas con la contraseña ${DEMO_PASSWORD}):`);
+    console.log(`Credenciales de prueba (contraseña ${DEMO_PASSWORD}, salvo ${DEMO_ORGANIZER_EMAIL}):`);
     console.table(DEMO_CREDENTIALS);
     console.log(`Cuentas principales para la demo:`);
-    console.log(`  Organizador:  ${DEMO_ORGANIZER_EMAIL}  /  ${DEMO_PASSWORD}`);
+    console.log(`  Organizador:  ${DEMO_ORGANIZER_EMAIL}  /  ${DEMO_ORGANIZER_PASSWORD}`);
     console.log(`  Participante: ${DEMO_PARTICIPANT_EMAIL}  /  ${DEMO_PASSWORD}\n`);
   } finally {
     await disconnectDB();
