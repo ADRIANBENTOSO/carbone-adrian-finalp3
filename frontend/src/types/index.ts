@@ -3,7 +3,9 @@
  * Coinciden con los modelos del backend (backend/src/models).
  */
 
-export type UserRole = 'organizer' | 'participant';
+export type UserRole = 'admin' | 'organizer' | 'participant';
+/** Roles que el admin puede asignar desde el módulo de roles. */
+export type AssignableRole = Exclude<UserRole, 'admin'>;
 export type EventType = 'talk' | 'fair' | 'business_round';
 export type EventStatus = 'draft' | 'published' | 'cancelled' | 'finished';
 export type ConnectionStatus = 'pending' | 'accepted' | 'rejected';

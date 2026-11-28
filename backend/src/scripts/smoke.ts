@@ -484,6 +484,112 @@ async function run() {
     assert(body.company === 'Smoke SA', 'se borró la empresa');
   });
 
+  // ---------------------------------------------------------------- Admin y roles
+  await check('Registro pidiendo rol organizador -> igual se crea como participante', async () => {
+    const res = await api('POST', '/api/auth/register', {
+      body: {
+        name: 'Quiere Organizar',
+        email: 'quiere-organizar@test.com',
+        password: 'Smoke1234!',
+        role: 'organizer',
+      },
+    });
+    expectStatus(res, 201);
+    const body = res.body as Json;
+    assert(body.user.role === 'participant', `se creó con rol ${body.user.role}`);
+    const mine = await api('GET', '/api/events/mine', { token: body.token });
+    expectStatus(mine, 403);
+  });
+
+  await check('Login admin (admin@admin.com / admin1234)', async () => {
+    const res = await api('POST', '/api/auth/login', {
+      body: { email: 'admin@admin.com', password: 'admin1234' },
+    });
+    expectStatus(res, 200);
+    const body = res.body as Json;
+    assert(body.user.role === 'admin', `rol inesperado ${body.user.role}`);
+    state.adminToken = body.token;
+    state.adminUserId = body.user._id;
+  });
+
+  await check('Admin tiene permisos de organizador (crea evento y ve su panel)', async () => {
+    const res = await api('POST', '/api/events', {
+      token: state.adminToken,
+      body: {
+        title: 'Evento del admin',
+        type: 'fair',
+        description: 'Evento creado por el administrador en el smoke test.',
+        location: 'Sala admin',
+        startDate: start.toISOString(),
+        endDate: end.toISOString(),
+        capacity: 10,
+      },
+    });
+    expectStatus(res, 201);
+    const mine = await api('GET', '/api/events/mine', { token: state.adminToken });
+    expectStatus(mine, 200);
+    assert((mine.body as Json[]).length === 1, 'el admin no ve su evento en el panel');
+  });
+
+  await check('Módulo de roles: organizador y participante no tienen acceso -> 403', async () => {
+    expectStatus(await api('GET', '/api/admin/users', { token: state.orgToken }), 403);
+    expectStatus(await api('GET', '/api/admin/users', { token: state.partToken }), 403);
+    expectStatus(
+      await api('PATCH', `/api/admin/users/${state.smokeUserId}/role`, {
+        token: state.orgToken,
+        body: { role: 'organizer' },
+      }),
+      403,
+    );
+  });
+
+  await check('Admin lista usuarios filtrando por rol', async () => {
+    const res = await api('GET', '/api/admin/users?role=organizer', { token: state.adminToken });
+    expectStatus(res, 200);
+    const body = res.body as Json;
+    assert(body.total === 2, `esperaba 2 organizadores y hay ${body.total}`);
+    assert(
+      body.items.every((u: Json) => u.role === 'organizer'),
+      'el filtro por rol no funciona',
+    );
+    assert(body.items[0].passwordHash === undefined, 'el listado incluye passwordHash');
+  });
+
+  await check('Admin asigna rol organizador a un participante y luego lo revierte', async () => {
+    const promote = await api('PATCH', `/api/admin/users/${state.smokeUserId}/role`, {
+      token: state.adminToken,
+      body: { role: 'organizer' },
+    });
+    expectStatus(promote, 200);
+    assert((promote.body as Json).role === 'organizer', 'no se asignó el rol');
+    // El mismo token ya tiene acceso: el rol se lee de la base en cada request
+    expectStatus(await api('GET', '/api/events/mine', { token: state.smokeToken }), 200);
+
+    const demote = await api('PATCH', `/api/admin/users/${state.smokeUserId}/role`, {
+      token: state.adminToken,
+      body: { role: 'participant' },
+    });
+    expectStatus(demote, 200);
+    expectStatus(await api('GET', '/api/events/mine', { token: state.smokeToken }), 403);
+  });
+
+  await check('No se puede asignar rol admin ni cambiar el rol del admin', async () => {
+    expectStatus(
+      await api('PATCH', `/api/admin/users/${state.smokeUserId}/role`, {
+        token: state.adminToken,
+        body: { role: 'admin' },
+      }),
+      400,
+    );
+    expectStatus(
+      await api('PATCH', `/api/admin/users/${state.adminUserId}/role`, {
+        token: state.adminToken,
+        body: { role: 'participant' },
+      }),
+      403,
+    );
+  });
+
   await check('Ruta inexistente -> 404 con formato de error estándar', async () => {
     const res = await api('GET', '/api/no-existe');
     expectStatus(res, 404);

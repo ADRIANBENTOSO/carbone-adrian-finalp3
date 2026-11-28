@@ -10,6 +10,7 @@ import networkingRoutes from './modules/networking/networking.routes';
 import connectionsRoutes from './modules/connections/connections.routes';
 import messagesRoutes from './modules/messages/messages.routes';
 import logsRoutes from './modules/logs/logs.routes';
+import adminRoutes from './modules/admin/admin.routes';
 
 /**
  * Router principal: se monta en /api (ver app.ts).
@@ -30,3 +31,4 @@ apiRouter.use(networkingRoutes);
 apiRouter.use(connectionsRoutes);
 apiRouter.use(messagesRoutes);
 apiRouter.use(logsRoutes);
+apiRouter.use(adminRoutes);

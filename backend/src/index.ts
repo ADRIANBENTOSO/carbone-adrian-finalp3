@@ -2,6 +2,7 @@ import { env } from './config/env'; // primero: valida las variables de entorno
 import { connectDB, disconnectDB } from './config/db';
 import { logger } from './utils/logger';
 import { app } from './app';
+import { ensureAdmin } from './seed/ensureAdmin';
 
 /**
  * Punto de entrada del backend: conecta a MongoDB y levanta el servidor HTTP.
@@ -27,6 +28,8 @@ process.on('uncaughtException', (error) => {
 
 async function main() {
   await connectDB();
+  // Garantiza que exista el usuario administrador (admin@admin.com) en la base
+  await ensureAdmin();
 
   const server = app.listen(env.PORT, () => {
     logger.info(`API escuchando en http://localhost:${env.PORT}/api (entorno: ${env.NODE_ENV})`);

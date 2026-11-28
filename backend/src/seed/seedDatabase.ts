@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import type { Types } from 'mongoose';
 import { AgendaItem, Connection, Event, Message, Registration, User } from '../models';
 import type { EventStatus, EventType, UserRole } from '../constants/catalogs';
+import { ADMIN_EMAIL, ADMIN_NAME, ADMIN_PASSWORD, ensureAdmin } from './ensureAdmin';
 
 /**
  * MIGRACIÓN INICIAL / SEED: carga datos de demostración.
@@ -10,6 +11,8 @@ import type { EventStatus, EventType, UserRole } from '../constants/catalogs';
  * - Con reset: true (npm run seed:reset) borra todo y lo vuelve a crear.
  * - Las fechas se calculan relativas a HOY, así la demo nunca queda con eventos vencidos.
  */
+
+export { ADMIN_EMAIL, ADMIN_PASSWORD };
 
 export const DEMO_PASSWORD = 'Demo1234!';
 /** El organizador principal tiene su propia contraseña (no se autocompleta desde el login). */
@@ -650,7 +653,8 @@ export async function seedDatabase({
       Message.deleteMany({}),
     ]);
   } else if (await User.exists({ email: DEMO_ORGANIZER_EMAIL })) {
-    // Ya hay datos: no duplicamos nada (idempotencia)
+    // Ya hay datos: no duplicamos nada (idempotencia), pero nos aseguramos de que exista el admin
+    await ensureAdmin();
     return { created: false, counts: {} };
   }
 
@@ -663,6 +667,9 @@ export async function seedDatabase({
     Connection.init(),
     Message.init(),
   ]);
+
+  // 0) Administrador del sistema (admin@admin.com): único que asigna el rol de organizador
+  await ensureAdmin();
 
   // 1) Usuarios (contraseña de demo; el organizador principal tiene la suya)
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
@@ -749,7 +756,7 @@ export async function seedDatabase({
   return {
     created: true,
     counts: {
-      usuarios: USERS.length,
+      usuarios: USERS.length + 1, // + el admin
       eventos: EVENTS.length,
       sesionesDeAgenda: agendaCount,
       inscripciones: registrations.length,
@@ -760,9 +767,12 @@ export async function seedDatabase({
 }
 
 /** Credenciales para mostrar al final del seed y en la documentación. */
-export const DEMO_CREDENTIALS = USERS.map((user) => ({
-  rol: user.role === 'organizer' ? 'Organizador' : 'Participante',
-  nombre: user.name,
-  email: user.email,
-  password: user.email === DEMO_ORGANIZER_EMAIL ? DEMO_ORGANIZER_PASSWORD : DEMO_PASSWORD,
-}));
+export const DEMO_CREDENTIALS = [
+  { rol: 'Administrador', nombre: ADMIN_NAME, email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
+  ...USERS.map((user) => ({
+    rol: user.role === 'organizer' ? 'Organizador' : 'Participante',
+    nombre: user.name,
+    email: user.email,
+    password: user.email === DEMO_ORGANIZER_EMAIL ? DEMO_ORGANIZER_PASSWORD : DEMO_PASSWORD,
+  })),
+];

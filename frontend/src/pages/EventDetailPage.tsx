@@ -139,7 +139,7 @@ export function EventDetailPage() {
         </Space>
       );
     }
-    if (user.role === 'organizer') {
+    if (user.role === 'organizer' || user.role === 'admin') {
       return <Alert type="info" showIcon message="Las inscripciones son para participantes." />;
     }
     if (event.isRegistered) {

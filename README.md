@@ -4,7 +4,8 @@ Trabajo Práctico Final de **Programación III**. Aplicación web full-stack (ME
 
 ## Funcionalidades
 
-- **Registro y login** con dos roles: organizador y participante (JWT + bcrypt).
+- **Registro y login** (JWT + bcrypt) con tres roles: administrador, organizador y participante. **El registro público solo crea participantes**.
+- **Administrador** (`admin@admin.com`): tiene todos los permisos de organizador y además el **módulo de roles** (menú "Roles"), desde donde es el **único** que puede convertir a un participante en organizador (o quitarle ese rol). La cuenta se crea sola en la base al iniciar el servidor y al correr el seed.
 - **Organizadores**: crean, editan y cancelan eventos; cargan la agenda (sesiones con horario, orador y sala); suben una portada; ven un panel con estadísticas; **descargan el listado de inscriptos en CSV o Excel**.
 - **Participantes**: exploran eventos con filtros (tipo, texto, fechas), se inscriben (con control de cupo y duplicados), ven su **agenda consolidada**, reciben **sugerencias de networking** según rubro, intereses y eventos en común, envían solicitudes de contacto y **chatean** con sus contactos.
 - Perfil editable con **foto (avatar)** guardada en disco local o en **AWS S3**.
@@ -52,7 +53,7 @@ Trabajo Práctico Final de **Programación III**. Aplicación web full-stack (ME
       ├─ context/        # AuthContext, mensajes no leídos
       ├─ routes/         # AppRoutes, ProtectedRoute, RoleRoute
       ├─ layouts/        # MainLayout (menú según rol), AuthLayout
-      ├─ pages/          # 13 páginas (públicas, participante, organizador)
+      ├─ pages/          # 14 páginas (públicas, participante, organizador, admin)
       ├─ components/     # tarjetas, agenda, editor de agenda, ErrorBoundary...
       ├─ hooks/          # useCatalogs
       ├─ types/          # tipos de las respuestas de la API
@@ -89,10 +90,11 @@ npm run dev
 
 ## Credenciales de prueba
 
-Todas las cuentas usan la contraseña **`Demo1234!`**, salvo `organizador@demo.com`, que usa **`Organizador1234`** (y no tiene botón de acceso rápido en el login).
+Todas las cuentas usan la contraseña **`Demo1234!`**, salvo `admin@admin.com`, que usa **`admin1234`**, y `organizador@demo.com`, que usa **`Organizador1234`** (ninguna de las dos tiene botón de acceso rápido en el login).
 
 | Rol | Email | Notas |
 |-----|-------|-------|
+| Administrador | `admin@admin.com` | Permisos de organizador + asignación de roles (`/admin/users`) |
 | Organizador | `organizador@demo.com` | Martín Rodríguez — 4 eventos (uno en borrador, uno finalizado) |
 | Organizador | `organizadora2@demo.com` | Carolina Gómez — 2 eventos |
 | Participante | `participante@demo.com` | Lucía Fernández — inscripta en 4 eventos, 2 contactos, 1 solicitud recibida, mensajes sin leer |
@@ -107,7 +109,7 @@ Todas las cuentas usan la contraseña **`Demo1234!`**, salvo `organizador@demo.c
 | `npm run dev:memory` | Igual que `dev` pero con MongoDB en memoria y seed automático (plan C) |
 | `npm run seed` | Carga los datos de demo (no duplica si ya existen) |
 | `npm run seed:reset` | Borra todo y vuelve a cargar los datos de demo |
-| `npm run smoke` | Prueba automática de la API (36 verificaciones) con una base en memoria |
+| `npm run smoke` | Prueba automática de la API (43 verificaciones) con una base en memoria |
 | `npm run build` | Compila backend (`backend/dist`) y frontend (`frontend/dist`) |
 | `npm start` | Inicia el backend compilado |
 | `npm run lint` | ESLint en backend y frontend |
@@ -118,7 +120,9 @@ Todas las cuentas usan la contraseña **`Demo1234!`**, salvo `organizador@demo.c
 |--------|------|--------|-------------|
 | GET | `/health` | público | Estado del servidor y de la base |
 | GET | `/catalogs` | público | Rubros, intereses y tipos de evento |
-| POST | `/auth/register` · `/auth/login` | público | Registro / login → `{ token, user }` |
+| POST | `/auth/register` · `/auth/login` | público | Registro (siempre como participante) / login → `{ token, user }` |
+| GET | `/admin/users?search=&role=` | admin | Listado de usuarios con su rol (paginado) |
+| PATCH | `/admin/users/:id/role` | admin | Asignar rol `organizer` o `participant` |
 | GET | `/auth/me` | logueado | Usuario del token |
 | GET/PUT | `/users/me` | logueado | Ver / editar mi perfil |
 | POST | `/users/me/avatar` | logueado | Subir foto (campo `image`, JPG/PNG/WEBP, máx. 2 MB) |

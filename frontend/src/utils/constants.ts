@@ -29,6 +29,7 @@ export const EVENT_STATUS_COLORS: Record<EventStatus, string> = {
 };
 
 export const ROLE_LABELS: Record<UserRole, string> = {
+  admin: 'Administrador',
   organizer: 'Organizador',
   participant: 'Participante',
 };
@@ -42,3 +43,12 @@ export const CONNECTION_STATUS_LABELS: Record<ConnectionStatus, string> = {
 /** Validación de imágenes antes de subirlas (igual que en el backend). */
 export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const MAX_IMAGE_SIZE_MB = 2;
+
+export const ROLE_COLORS: Record<UserRole, string> = {
+  admin: 'gold',
+  organizer: 'blue',
+  participant: 'default',
+};
+
+/** El admin tiene todos los permisos de organizador (igual que en el backend). */
+export const canOrganize = (role: UserRole | undefined) => role === 'organizer' || role === 'admin';

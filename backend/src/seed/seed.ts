@@ -1,6 +1,8 @@
 import { connectDB, disconnectDB } from '../config/db';
 import { logger } from '../utils/logger';
 import {
+  ADMIN_EMAIL,
+  ADMIN_PASSWORD,
   DEMO_CREDENTIALS,
   DEMO_ORGANIZER_EMAIL,
   DEMO_ORGANIZER_PASSWORD,
@@ -29,9 +31,12 @@ async function main() {
       console.table(result.counts);
     }
 
-    console.log(`Credenciales de prueba (contraseña ${DEMO_PASSWORD}, salvo ${DEMO_ORGANIZER_EMAIL}):`);
+    console.log(
+      `Credenciales de prueba (contraseña ${DEMO_PASSWORD}, salvo ${ADMIN_EMAIL} y ${DEMO_ORGANIZER_EMAIL}):`,
+    );
     console.table(DEMO_CREDENTIALS);
     console.log(`Cuentas principales para la demo:`);
+    console.log(`  Administrador: ${ADMIN_EMAIL}  /  ${ADMIN_PASSWORD}`);
     console.log(`  Organizador:  ${DEMO_ORGANIZER_EMAIL}  /  ${DEMO_ORGANIZER_PASSWORD}`);
     console.log(`  Participante: ${DEMO_PARTICIPANT_EMAIL}  /  ${DEMO_PASSWORD}\n`);
   } finally {

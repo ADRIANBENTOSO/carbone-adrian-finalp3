@@ -1,7 +1,12 @@
 import { z } from 'zod';
-import { INDUSTRIES, INTERESTS, USER_ROLES } from '../../constants/catalogs';
+import { INDUSTRIES, INTERESTS } from '../../constants/catalogs';
 import { emptyToUndefined } from '../../utils/validation';
 
+/**
+ * Registro público: SOLO crea participantes. No hay campo "role" (zod descarta las
+ * claves desconocidas, así que mandar role: 'organizer' no tiene efecto).
+ * Los organizadores los designa el admin desde el módulo de roles.
+ */
 export const registerSchema = z.object({
   name: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres').max(100),
   email: z.string().trim().toLowerCase().email('El email no es válido'),
@@ -9,9 +14,6 @@ export const registerSchema = z.object({
     .string()
     .min(8, 'La contraseña debe tener al menos 8 caracteres')
     .max(72, 'La contraseña no puede superar los 72 caracteres'),
-  role: z.enum(USER_ROLES, {
-    error: 'El rol debe ser organizer o participant',
-  }),
   company: z.string().trim().max(100).default(''),
   position: z.string().trim().max(100).default(''),
   industry: z.preprocess(emptyToUndefined, z.enum(INDUSTRIES).optional()),

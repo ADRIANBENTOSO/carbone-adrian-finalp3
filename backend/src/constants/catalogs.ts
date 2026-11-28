@@ -4,15 +4,27 @@
  * para cargar los selects. Para agregar un rubro o interés nuevo: sumalo a la lista y listo.
  */
 
-export const USER_ROLES = ['organizer', 'participant'] as const;
+/**
+ * Roles del sistema:
+ *  - admin: tiene todos los permisos de organizador y además es el ÚNICO que asigna roles.
+ *  - organizer: crea y gestiona eventos (solo lo puede designar el admin).
+ *  - participant: el único rol con el que una persona puede registrarse.
+ */
+export const USER_ROLES = ['admin', 'organizer', 'participant'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
+/** Roles que el admin puede asignar desde el módulo de roles (nunca se asigna "admin"). */
+export const ASSIGNABLE_ROLES = ['organizer', 'participant'] as const;
+export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
+
 export const ROLE_LABELS: Record<UserRole, string> = {
+  admin: 'Administrador',
   organizer: 'Organizador',
   participant: 'Participante',
 };
 
 export const ROLE_LABELS_PLURAL: Record<UserRole, string> = {
+  admin: 'administradores',
   organizer: 'organizadores',
   participant: 'participantes',
 };

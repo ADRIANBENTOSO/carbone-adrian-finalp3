@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Button, Col, Form, Input, Radio, Row, Select, Typography } from 'antd';
+import { Alert, Button, Col, Form, Input, Row, Select, Typography } from 'antd';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { homePathFor, useAuth } from '../context/AuthContext';
 import { toOptions, useCatalogs } from '../hooks/useCatalogs';
@@ -9,7 +9,10 @@ import { feedback } from '../utils/feedback';
 
 type RegisterForm = RegisterPayload & { confirmPassword: string };
 
-/** Página /register: alta de usuario con elección de rol, rubro e intereses. */
+/**
+ * Página /register: alta de PARTICIPANTES con rubro e intereses.
+ * No se elige rol: el de organizador solo lo asigna el administrador.
+ */
 export function RegisterPage() {
   const { register, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
@@ -17,7 +20,6 @@ export function RegisterPage() {
   const [form] = Form.useForm<RegisterForm>();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const role = Form.useWatch('role', form);
 
   if (isAuthenticated) return <Navigate to={homePathFor(user)} replace />;
 
@@ -46,23 +48,16 @@ export function RegisterPage() {
         form={form}
         layout="vertical"
         onFinish={handleSubmit}
-        initialValues={{ role: 'participant', interests: [] }}
+        initialValues={{ interests: [] }}
         requiredMark="optional"
       >
-        <Form.Item name="role" label="¿Cómo vas a usar la plataforma?" rules={[{ required: true }]}>
-          <Radio.Group
-            optionType="button"
-            buttonStyle="solid"
-            style={{ width: '100%', display: 'flex' }}
-          >
-            <Radio.Button value="participant" style={{ flex: 1, textAlign: 'center' }}>
-              Participante
-            </Radio.Button>
-            <Radio.Button value="organizer" style={{ flex: 1, textAlign: 'center' }}>
-              Organizador
-            </Radio.Button>
-          </Radio.Group>
-        </Form.Item>
+        <Alert
+          type="info"
+          showIcon
+          message="Te registrás como participante."
+          description="Si vas a organizar eventos, pedile al administrador que te asigne el rol de organizador."
+          style={{ marginBottom: 16 }}
+        />
 
         <Form.Item
           name="name"
@@ -137,7 +132,7 @@ export function RegisterPage() {
           label="Rubro"
           rules={[
             {
-              required: role === 'participant',
+              required: true,
               message: 'Elegí tu rubro (se usa para las sugerencias)',
             },
           ]}
@@ -150,20 +145,18 @@ export function RegisterPage() {
           />
         </Form.Item>
 
-        {role === 'participant' && (
-          <Form.Item
-            name="interests"
-            label="Intereses"
-            extra="Los usamos para sugerirte personas con quienes conectar."
-            rules={[{ type: 'array', max: 10, message: 'Máximo 10 intereses' }]}
-          >
-            <Select
-              mode="multiple"
-              placeholder="Elegí tus intereses"
-              options={toOptions(catalogs?.interests)}
-            />
-          </Form.Item>
-        )}
+        <Form.Item
+          name="interests"
+          label="Intereses"
+          extra="Los usamos para sugerirte personas con quienes conectar."
+          rules={[{ type: 'array', max: 10, message: 'Máximo 10 intereses' }]}
+        >
+          <Select
+            mode="multiple"
+            placeholder="Elegí tus intereses"
+            options={toOptions(catalogs?.interests)}
+          />
+        </Form.Item>
 
         <Button type="primary" htmlType="submit" block loading={loading}>
           Crear cuenta

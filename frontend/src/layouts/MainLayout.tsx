@@ -7,6 +7,7 @@ import {
   LogoutOutlined,
   MessageOutlined,
   PlusCircleOutlined,
+  SafetyCertificateOutlined,
   ScheduleOutlined,
   TeamOutlined,
   UserOutlined,
@@ -19,7 +20,7 @@ import { UserAvatar } from '../components/UserAvatar';
 import { PageLoader } from '../components/PageLoader';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { APP_NAME } from '../config/env';
-import { ROLE_LABELS } from '../utils/constants';
+import { ROLE_LABELS, canOrganize } from '../utils/constants';
 
 const { Header, Content, Footer } = Layout;
 
@@ -67,7 +68,8 @@ export function MainLayout() {
       },
     );
   }
-  if (user?.role === 'organizer') {
+  // El admin ve todo lo del organizador y además el módulo de roles
+  if (canOrganize(user?.role)) {
     menuItems.unshift({
       key: '/organizer/dashboard',
       icon: <DashboardOutlined />,
@@ -77,6 +79,13 @@ export function MainLayout() {
       key: '/organizer/events/new',
       icon: <PlusCircleOutlined />,
       label: <Link to="/organizer/events/new">Crear evento</Link>,
+    });
+  }
+  if (user?.role === 'admin') {
+    menuItems.push({
+      key: '/admin/users',
+      icon: <SafetyCertificateOutlined />,
+      label: <Link to="/admin/users">Roles</Link>,
     });
   }
 

@@ -90,4 +90,4 @@ export function useAuth() {
 
 /** Ruta "home" según el rol (a dónde ir después del login). */
 export const homePathFor = (user: User | null) =>
-  user?.role === 'organizer' ? '/organizer/dashboard' : '/events';
+  user?.role === 'organizer' || user?.role === 'admin' ? '/organizer/dashboard' : '/events';

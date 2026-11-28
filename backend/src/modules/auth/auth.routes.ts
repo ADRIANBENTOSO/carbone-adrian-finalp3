@@ -7,7 +7,7 @@ import { loginSchema, registerSchema } from './auth.schemas';
 
 const router = Router();
 
-// POST /api/auth/register  -> crear cuenta (organizer o participant)
+// POST /api/auth/register  -> crear cuenta (siempre como participante)
 router.post(
   '/auth/register',
   authLimiter,

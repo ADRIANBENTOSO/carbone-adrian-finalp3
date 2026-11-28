@@ -17,14 +17,17 @@ function signToken(userId: string, role: AuthUser['role']): string {
   });
 }
 
-/** Registro: valida email único, hashea la contraseña y devuelve token + usuario. */
+/**
+ * Registro: valida email único, hashea la contraseña y devuelve token + usuario.
+ * SIEMPRE crea un participante: el rol de organizador solo lo asigna el admin.
+ */
 export async function register(input: RegisterInput) {
   const exists = await User.exists({ email: input.email });
   if (exists) throw conflict('Ya existe una cuenta registrada con ese email', 'EMAIL_TAKEN');
 
   const { password, ...profile } = input;
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-  const user = await User.create({ ...profile, passwordHash });
+  const user = await User.create({ ...profile, role: 'participant', passwordHash });
 
   return { token: signToken(user.id, user.role), user: user.toJSON() };
 }

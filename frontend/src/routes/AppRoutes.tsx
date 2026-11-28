@@ -49,12 +49,16 @@ const ProfilePage = lazy(() =>
 const NotFoundPage = lazy(() =>
   import('../pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 );
+const UserRolesPage = lazy(() =>
+  import('../pages/admin/UserRolesPage').then((m) => ({ default: m.UserRolesPage })),
+);
 
 /**
  * Mapa de rutas de la aplicación.
  *  - Públicas: login, registro, eventos y detalle.
  *  - ProtectedRoute: requiere sesión.
- *  - RoleRoute: requiere un rol (participant u organizer).
+ *  - RoleRoute: requiere un rol (participant, organizer o admin).
+ *    El admin tiene acceso a todas las rutas de organizador.
  */
 export function AppRoutes() {
   return (
@@ -82,7 +86,12 @@ export function AppRoutes() {
             <Route path="/messages/:connectionId?" element={<MessagesPage />} />
           </Route>
 
-          {/* Solo organizadores */}
+          {/* Solo administrador: módulo de roles */}
+          <Route element={<RoleRoute roles={['admin']} />}>
+            <Route path="/admin/users" element={<UserRolesPage />} />
+          </Route>
+
+          {/* Organizadores (y admin) */}
           <Route element={<RoleRoute roles={['organizer']} />}>
             <Route path="/organizer/dashboard" element={<DashboardPage />} />
             <Route path="/organizer/events/new" element={<EventFormPage />} />

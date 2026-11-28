@@ -43,12 +43,20 @@ export const optionalAuthenticate = asyncHandler(async (req, _res, next) => {
 /**
  * AUTORIZACIÓN por rol: se usa DESPUÉS de authenticate.
  * Ej: router.post('/events', authenticate, requireRole('organizer'), ...)
+ *
+ * El admin tiene todos los permisos de organizador: donde se permite 'organizer',
+ * también pasa el 'admin'.
  */
+export function hasRole(userRole: UserRole, roles: readonly UserRole[]): boolean {
+  if (roles.includes(userRole)) return true;
+  return userRole === 'admin' && roles.includes('organizer');
+}
+
 export const requireRole =
   (...roles: UserRole[]): RequestHandler =>
   (req, _res, next) => {
     if (!req.user) return next(unauthorized('Necesitás iniciar sesión'));
-    if (!roles.includes(req.user.role)) {
+    if (!hasRole(req.user.role, roles)) {
       const allowed = roles.map((role) => ROLE_LABELS_PLURAL[role]).join(' o ');
       return next(forbidden(`Esta acción está permitida solo para ${allowed}`, 'ROLE_NOT_ALLOWED'));
     }

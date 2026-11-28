@@ -1,11 +1,11 @@
 import { api } from './client';
-import type { AuthResponse, User, UserRole } from '../types';
+import type { AuthResponse, User } from '../types';
 
+/** El registro público siempre crea un participante (los organizadores los asigna el admin). */
 export interface RegisterPayload {
   name: string;
   email: string;
   password: string;
-  role: UserRole;
   company?: string;
   position?: string;
   industry?: string;
